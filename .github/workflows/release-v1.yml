@@ -1,0 +1,19 @@
+name: Scheduled v1.0.0 Launch Release
+on:
+  schedule:
+    - cron: "30 4 3 12 *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create v1.0.0 release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release create v1.0.0 --target main --title "v1.0.0 — GF180MCU 180nm 6-DOF Fixed-Point EKF Sensor Fusion Coprocessor" --notes "6-DOF Fixed-Point EKF Sensor Fusion Coprocessor hardened on GF180MCU 180nm via LibreLane (40 MHz) and verified with Dual-Sim Cocotb (Icarus & Verilator, 3/3 PASS)."
+          fi
