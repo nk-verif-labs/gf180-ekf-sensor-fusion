@@ -1,0 +1,33 @@
+name: CI
+on:
+  push:
+    branches: ["**"]
+    tags-ignore: ["**"]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  cocotb:
+    name: Cocotb Dual-Sim (${{ matrix.sim }})
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        sim: [icarus, verilator]
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update && sudo apt-get install -y iverilog verilator python3-pip
+          python3 -m pip install --break-system-packages cocotb==1.9.2 pytest
+      - run: make -C tb SIM=${{ matrix.sim }} && ! grep -i "failure" tb/results.xml
+  librelane:
+    name: LibreLane GF180MCU RTL-to-GDSII
+    runs-on: ubuntu-24.04
+    needs: cocotb
+    steps:
+      - uses: actions/checkout@v4
+      - uses: fossi-foundation/librelane-action@v0.1
+        with:
+          config: librelane/config.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gf180-ekf-gdsii
+          path: librelane/runs/*/final/
